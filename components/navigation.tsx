@@ -1,7 +1,7 @@
 "use client"
 
 import { motion, AnimatePresence } from "framer-motion"
-import { Trophy, Sun, Moon, Menu, X, User as UserIcon, LogOut, Vote, BarChart3, Home, Shield } from "lucide-react"
+import { Sun, Moon, Menu, X, User as UserIcon, LogOut, Vote, BarChart3, Home, Shield, ArrowUpRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useState } from "react"
 import type { Page } from "@/app/page"
@@ -57,27 +57,31 @@ export function Navigation({
     <motion.nav
       initial={{ y: -100 }}
       animate={{ y: 0 }}
-      className="sticky top-0 z-50 backdrop-blur-xl bg-background/80 border-b border-border/50"
+      aria-label="Navigation principale"
+      className="sticky top-0 z-50 border-b border-border/70 bg-background/95 shadow-[0_8px_30px_-24px_rgba(15,23,42,0.35)] backdrop-blur-2xl"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 md:h-20">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex h-[4.5rem] items-center justify-between md:h-[5rem]">
           {/* Logo */}
           <motion.button
             onClick={() => setCurrentPage("home")}
-            className="flex items-center gap-3 group"
-            whileHover={{ scale: 1.02 }}
+            aria-label="BANKASS AWARDS, accueil"
+            className="group flex min-h-11 items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+            whileHover={{ scale: 1.025 }}
             whileTap={{ scale: 0.98 }}
           >
             {/* Logo SVG professionnel */}
-            <img 
+            <motion.span className="flex items-center" whileHover={{ y: -1 }} transition={{ type: "spring", stiffness: 420, damping: 18 }}>
+            <img
               src="/logo-modern.svg" 
               alt="Bankass Awards" 
-              className="h-10 w-auto"
+              className="h-10 w-auto sm:h-11"
             />
+            </motion.span>
           </motion.button>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-1">
+          <div className="hidden items-center gap-1 rounded-full border border-border/70 bg-card/75 p-1 shadow-sm shadow-foreground/[0.025] md:flex">
             {navItems.map((item) => {
               if (item.requiresAuth && !currentUser) return null
               if (item.requiresAdmin && !isSuperAdmin) return null
@@ -86,21 +90,28 @@ export function Navigation({
                 <motion.button
                   key={item.id}
                   onClick={() => setCurrentPage(item.id)}
-                  className={`relative px-4 py-2 rounded-lg font-medium transition-colors ${
-                    isActive ? "text-primary" : "text-muted-foreground hover:text-foreground"
-                  } ${item.requiresAdmin ? "text-amber-500" : ""}`}
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`group relative isolate rounded-full px-4 py-2.5 text-sm font-semibold transition-colors ${
+                    isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+                  } ${item.requiresAdmin ? "text-amber-600 dark:text-amber-400" : ""}`}
+                  whileHover={{ y: -1 }}
+                  whileTap={{ scale: 0.97 }}
                 >
                   <span className="flex items-center gap-2">
-                    <item.icon className="w-4 h-4" />
+                    <motion.span
+                      className={`inline-flex ${isActive ? "text-primary" : ""}`}
+                      whileHover={{ y: -2, scale: 1.12, rotate: item.id === "results" ? 3 : -3 }}
+                      transition={{ type: "spring", stiffness: 460, damping: 15 }}
+                    >
+                      <item.icon aria-hidden="true" className="h-[1.05rem] w-[1.05rem]" strokeWidth={2} />
+                    </motion.span>
                     {item.label}
                   </span>
                   {isActive && (
                     <motion.div
                       layoutId="activeNav"
-                      className={`absolute inset-0 rounded-lg -z-10 ${item.requiresAdmin ? "bg-amber-500/10" : "bg-primary/10"}`}
-                      transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                      className={`absolute inset-0 -z-10 rounded-full shadow-sm ${item.requiresAdmin ? "bg-amber-500/10" : "bg-primary/15"}`}
+                      transition={{ type: "spring", bounce: 0.18, duration: 0.5 }}
                     />
                   )}
                 </motion.button>
@@ -118,8 +129,10 @@ export function Navigation({
             {/* Theme Toggle */}
             <motion.button
               onClick={toggleTheme}
-              className="w-10 h-10 rounded-xl bg-muted/50 hover:bg-muted flex items-center justify-center transition-colors"
-              whileHover={{ scale: 1.05, rotate: 15 }}
+              type="button"
+              aria-label={theme === "dark" ? "Activer le thème clair" : "Activer le thème sombre"}
+              className="group flex h-11 w-11 items-center justify-center rounded-full border border-border/80 bg-card text-muted-foreground shadow-sm transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-foreground"
+              whileHover={{ scale: 1.05, y: -1 }}
               whileTap={{ scale: 0.95 }}
             >
               <AnimatePresence mode="wait">
@@ -130,7 +143,7 @@ export function Navigation({
                     animate={{ rotate: 0, opacity: 1 }}
                     exit={{ rotate: 90, opacity: 0 }}
                   >
-                    <Sun className="w-5 h-5 text-yellow-500" />
+                    <Sun aria-hidden="true" className="h-[1.1rem] w-[1.1rem] text-primary transition-transform duration-500 group-hover:rotate-45" />
                   </motion.div>
                 ) : (
                   <motion.div
@@ -139,7 +152,7 @@ export function Navigation({
                     animate={{ rotate: 0, opacity: 1 }}
                     exit={{ rotate: -90, opacity: 0 }}
                   >
-                    <Moon className="w-5 h-5 text-primary" />
+                    <Moon aria-hidden="true" className="h-[1.1rem] w-[1.1rem] text-secondary transition-transform duration-500 group-hover:-rotate-12" />
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -198,19 +211,23 @@ export function Navigation({
             ) : (
               <Button
                 onClick={() => setCurrentPage("auth")}
-                className="hidden sm:flex bg-gradient-to-r from-primary to-accent hover:opacity-90 text-primary-foreground shadow-lg shadow-primary/25"
+                className="group hidden h-11 rounded-full bg-foreground px-6 text-background shadow-[0_5px_14px_-8px_rgba(15,23,42,0.75)] transition-all hover:-translate-y-0.5 hover:bg-foreground/90 hover:shadow-md sm:flex"
               >
                 Connexion
+                <ArrowUpRight aria-hidden="true" className="ml-1.5 h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </Button>
             )}
 
             {/* Mobile Menu Toggle */}
             <motion.button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden w-10 h-10 rounded-xl bg-muted/50 hover:bg-muted flex items-center justify-center"
+              type="button"
+              aria-label={mobileMenuOpen ? "Fermer le menu" : "Ouvrir le menu"}
+              aria-expanded={mobileMenuOpen}
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-border/70 bg-card text-foreground transition-colors hover:bg-muted md:hidden"
               whileTap={{ scale: 0.95 }}
             >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {mobileMenuOpen ? <X aria-hidden="true" className="h-5 w-5" /> : <Menu aria-hidden="true" className="h-5 w-5" />}
             </motion.button>
           </div>
         </div>
@@ -232,11 +249,13 @@ export function Navigation({
                 return (
                   <motion.button
                     key={item.id}
+                    type="button"
                     onClick={() => {
                       setCurrentPage(item.id)
                       setMobileMenuOpen(false)
                     }}
-                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-colors ${
+                    aria-current={currentPage === item.id ? "page" : undefined}
+                    className={`flex min-h-12 w-full items-center gap-3 rounded-xl px-4 py-3 text-left transition-colors ${
                       currentPage === item.id
                         ? item.requiresAdmin
                           ? "bg-amber-500/10 text-amber-500"
@@ -245,7 +264,13 @@ export function Navigation({
                     }`}
                     whileTap={{ scale: 0.98 }}
                   >
-                    <item.icon className="w-5 h-5" />
+                    <motion.span
+                      className="inline-flex"
+                      whileHover={{ y: -2, scale: 1.1, rotate: item.id === "results" ? 3 : -3 }}
+                      transition={{ type: "spring", stiffness: 460, damping: 15 }}
+                    >
+                      <item.icon aria-hidden="true" className="h-5 w-5" strokeWidth={2} />
+                    </motion.span>
                     {item.label}
                   </motion.button>
                 )
