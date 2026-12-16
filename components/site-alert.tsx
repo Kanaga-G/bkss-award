@@ -159,10 +159,17 @@ export function SiteAlert({
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => handleDismiss(alert.id)}
-                  className="flex-shrink-0 h-6 w-6 p-0 hover:bg-black/10 dark:hover:bg-white/10"
+                  type="button"
+                  aria-label={`Fermer le message : ${alert.title}`}
+                  title="Fermer ce message"
+                  onClick={(event) => {
+                    event.preventDefault()
+                    event.stopPropagation()
+                    handleDismiss(alert.id)
+                  }}
+                  className="flex h-8 w-8 shrink-0 rounded-full p-0 hover:bg-black/10 dark:hover:bg-white/10"
                 >
-                  <X className="w-4 h-4" />
+                  <X aria-hidden="true" className="h-4 w-4" />
                 </Button>
               )}
             </div>
